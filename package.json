@@ -1,7 +1,7 @@
 {
   "name": "dsh-balance-pill",
   "version": "0.1.0",
-  "description": "DeepSeek Harness web plugin: a small DeepSeek balance pill in the session header. The Host half resolves DEEPSEEK_API_KEY via the credentials service and fetches https://api.deepseek.com/user/balance; the browser half renders the pill and only ever receives { ok, balance, currency }.",
+  "description": "DeepSeek Harness web plugin: a small DeepSeek balance pill in the session header. The Host half resolves DEEPSEEK_API_KEY via the credentials service and fetches https://api.deepseek.com/user/balance; the browser half renders the pill and only ever receives balance amounts and their currencies.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {

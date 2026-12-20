@@ -35,7 +35,9 @@ dsh-balance-pill/
   `credentials.resolve(...)`, calls
   `GET https://api.deepseek.com/user/balance` with Node's built-in `fetch`
   (Authorization: Bearer), and returns the minimum payload the UI needs:
-  `{ "ok": true, "balance": 42.17, "currency": "CNY" }` or `{ "ok": false }`.
+  `{ "ok": true, "balances": [{ "balance": 10.00, "currency": "USD" }, { "balance": 0.64, "currency": "CNY" }] }` or `{ "ok": false }`.
+  Balances in the same currency are combined; legacy clients receive the
+  first (USD-preferred) amount through the existing `balance` and `currency` fields.
 - The browser half registers the `BalancePill` React component (id
   `balance-pill`) into two seats, as thin views over one shared balance
   store. Inside a chat session it contributes to the
@@ -48,7 +50,9 @@ dsh-balance-pill/
   same-origin route — first fetch on the first mounted view, then every 60
   seconds, plus on click — so the API is polled once per minute no matter
   which seat is mounted, and seat switches never trigger extra requests.
-  Loaded state shows `CNY 42.17`; loading shows `…`; any failure shows a muted
+  Loaded state shows each currency once, e.g. `USD 10.00 · CNY 0.64`, with USD
+  first and zero balances omitted while another balance remains. On narrow
+  screens multiple currencies stack inside one pill; loading shows `…`; any failure shows a muted
   `–` — one neutral error state, no details.
 - The Host half also registers one settings namespace, `dsh-balance-pill`
   (`settings.register`) holding the peak-hours config. The browser half edits
@@ -100,7 +104,7 @@ retints on the next check. The shape the UI edits is:
 - The API key exists only in the Host process, in a local variable scoped to
   the single fetch, used solely for the Authorization header. It is never
   logged, persisted, serialized, or sent to the browser.
-- The browser only ever receives `{ ok, balance, currency }` or `{ ok: false }`.
+- The browser only ever receives balance amounts and their currencies, or `{ ok: false }`.
 - The plugin reads no files directly (`.credentials.yaml` is owned by the
   `credentials` service) and spawns no processes.
 - The only external network destination is `https://api.deepseek.com/user/balance`.
