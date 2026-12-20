@@ -1,9 +1,8 @@
 # dsh-balance-pill
 
-DeepSeek Harness web plugin: a small, always-visible DeepSeek balance pill
+DeepSeek Harness web plugin: a small DeepSeek balance pill
 (e.g. `CNY 42.17`). With a chat session open it sits in the session header;
-without one it pins to the top-right corner of the app, so it is always on
-screen. No dashboard, charts, or settings UI.
+on the blank home it sits in its own row beneath the header. No dashboard, charts, or settings UI.
 
 ## Screenshots
 
@@ -22,7 +21,7 @@ dsh-balance-pill/
   package.json       dual-face metadata (dsh.bundle + dsh.client), zero deps, no scripts
   cordis.patch.yml   bundle layer: inserts the Host row into the profile
   lib/index.js       Host half: credentials resolve + Node fetch + webserver route
-  lib/client.js      Browser half: the pill in the header + shell.overlay fallback
+  lib/client.js      Browser half: the pill in the session header + blank-home frame
   docs/              README screenshots
 ```
 
@@ -42,11 +41,10 @@ dsh-balance-pill/
   store. Inside a chat session it contributes to the
   `conversation.session.header.utilities` seat, so it rides the session
   header's flex row without ever covering the header's own controls. It also
-  contributes to the frame-wide `shell.overlay` seat — an always-visible,
-  additive layer — pinned to the top-right corner, but renders there **only
-  while the header is not showing its own pill** (no session open in the main
-  view, or a still-blank one), so the pill is always on screen without
-  duplicating or overlapping. The shared store owns the single poll of the
+  contributes to the additive `conversation.hero.frame` layer, using the
+  owner’s `hero` flag to render a right-aligned row below the header on the
+  standalone blank home (with or without a session). This keeps the right
+  sidebar control accessible. The shared store owns the single poll of the
   same-origin route — first fetch on the first mounted view, then every 60
   seconds, plus on click — so the API is polled once per minute no matter
   which seat is mounted, and seat switches never trigger extra requests.
@@ -140,8 +138,8 @@ so the bundle layer is the only mount (avoids double-loading).
 ## Verify
 
 1. Start or restart the web profile (`dsh web` / `pnpm dlx @deepseek-ai/dsh web`).
-2. Open `http://localhost:3080` — the pill is always visible: pinned to the
-   top-right corner while no session is open (e.g. `CNY 42.17`, or `–` if the
+2. Open `http://localhost:3080` — the pill appears in its own row below the
+   header on the blank home (e.g. `CNY 42.17`, or `–` if the
    key is missing), and inside the session header once a chat session is
    open, without covering any header controls.
 3. Open **Settings → Plugins → Plugin configuration**, expand **Balance pill
